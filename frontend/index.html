@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIML-216 | RL Determinism &amp; Seeding</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>AIML-216 &mdash; RL Environment Determinism &amp; Seeding</h1>
+  <p class="subtitle">A GridWorld testbed for verifying whether a reinforcement-learning
+     environment produces reproducible trajectories under fixed seeds.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="determinism">Determinism Test</button>
+  <button class="tab-btn" data-tab="sweep">Seed Sweep</button>
+  <button class="tab-btn" data-tab="about">About / Theory</button>
+</nav>
+
+<main>
+
+  <!-- ============= DETERMINISM TEST TAB ============= -->
+  <section id="determinism" class="tab-panel active">
+    <div class="grid-2">
+      <form id="determinism-form" class="card">
+        <h2>Run Configuration</h2>
+
+        <label>Seed
+          <input type="number" id="d-seed" value="42">
+        </label>
+
+        <label>Seeding Mode
+          <select id="d-mode">
+            <option value="seeded">seeded (correct)</option>
+            <option value="unseeded">unseeded (buggy)</option>
+          </select>
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" id="d-stochastic">
+          Stochastic transitions (slippery grid)
+        </label>
+
+        <label>Slip Probability
+          <input type="range" id="d-slip" min="0" max="1" step="0.05" value="0.2">
+          <span id="d-slip-val">0.2</span>
+        </label>
+
+        <label>Number of Repeat Runs
+          <input type="number" id="d-runs" value="3" min="1" max="10">
+        </label>
+
+        <label>Max Steps per Episode
+          <input type="number" id="d-maxsteps" value="40" min="5" max="200">
+        </label>
+
+        <button type="submit">Run Determinism Test</button>
+      </form>
+
+      <div class="card" id="d-results">
+        <h2>Results</h2>
+        <p class="hint">Run the test to see whether repeated runs with the same seed
+        produce identical trajectories.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Trajectory Visualization</h2>
+      <p class="hint">Path taken during Run #1</p>
+      <canvas id="d-canvas" width="420" height="420"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Step-by-step Trajectory (Run #1)</h2>
+      <div class="table-wrap">
+        <table id="d-table">
+          <thead>
+            <tr><th>#</th><th>State</th><th>Chosen Action</th><th>Actual Action</th><th>Slipped?</th><th>Reward</th><th>Next State</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= SEED SWEEP TAB ============= -->
+  <section id="sweep" class="tab-panel">
+    <div class="grid-2">
+      <form id="sweep-form" class="card">
+        <h2>Run Configuration</h2>
+
+        <label>Seeds (comma separated)
+          <input type="text" id="s-seeds" value="1,2,3,4,5,6">
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" id="s-stochastic" checked>
+          Stochastic transitions (slippery grid)
+        </label>
+
+        <label>Slip Probability
+          <input type="range" id="s-slip" min="0" max="1" step="0.05" value="0.2">
+          <span id="s-slip-val">0.2</span>
+        </label>
+
+        <label>Max Steps per Episode
+          <input type="number" id="s-maxsteps" value="40" min="5" max="200">
+        </label>
+
+        <button type="submit">Run Seed Sweep</button>
+      </form>
+
+      <div class="card" id="s-results">
+        <h2>Reward per Seed</h2>
+        <p class="hint">Each seed is run once. Every seed's own run is still fully
+        reproducible &mdash; run it again to confirm the same seed always gives the
+        same reward.</p>
+        <div id="s-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= ABOUT TAB ============= -->
+  <section id="about" class="tab-panel">
+    <div class="card">
+      <h2>What this project demonstrates</h2>
+      <p>Reinforcement learning experiments are only scientifically valid if they are
+      <strong>reproducible</strong>. This project uses a small custom GridWorld
+      environment (no external RL library required) with two independent sources of
+      randomness:</p>
+      <ol>
+        <li>The <strong>agent's policy</strong> (random action selection)</li>
+        <li>The <strong>environment's transition dynamics</strong> (optional "slippery" grid)</li>
+      </ol>
+      <p>In <code>seeded</code> mode, both randomness sources are driven by a local
+      <code>random.Random(seed)</code> instance, so the exact same seed always produces
+      the exact same trajectory &mdash; run it 100 times and every run's hash matches.</p>
+      <p>In <code>unseeded</code> mode, the code deliberately ignores the seed and pulls
+      from Python's shared global <code>random</code> module, whose internal state keeps
+      changing across calls. This reproduces a very common real bug: code that *looks*
+      seeded (it accepts a seed parameter) but silently isn't. The Determinism Test tab
+      lets you toggle between the two and see the hashes diverge.</p>
+      <p>The Seed Sweep tab shows the complementary idea: different seeds are
+      <em>expected</em> to produce different outcomes &mdash; determinism means
+      "same seed &rarr; same result", not "every seed gives the same result".</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>AIML-216 Final Year Project &mdash; RL Environment Determinism and Seeding</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
